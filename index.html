@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Auto Rush | ऑटो रश</title>
+
+  <!-- Favicon: inline SVG auto-rickshaw -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='18' width='40' height='24' rx='4' fill='%23f59e0b'/%3E%3Cpolygon points='16,18 48,18 40,6 24,6' fill='%2322c55e'/%3E%3Ccircle cx='16' cy='46' r='6' fill='%23333'/%3E%3Ccircle cx='48' cy='46' r='6' fill='%23333'/%3E%3Ccircle cx='32' cy='46' r='6' fill='%23333'/%3E%3Ccircle cx='16' cy='46' r='3' fill='%23999'/%3E%3Ccircle cx='48' cy='46' r='3' fill='%23999'/%3E%3Ccircle cx='32' cy='46' r='3' fill='%23999'/%3E%3Crect x='36' y='22' width='12' height='10' rx='2' fill='%2387ceeb' opacity='0.7'/%3E%3C/svg%3E">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Teko:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js -->
+  <script src="js/three.min.js"></script>
+
+  <!-- Game Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="ui-overlay">
+      <div id="menu-container"></div>
+      <div id="hud-container"></div>
+      <div id="touch-controls"></div>
+    </div>
+
+    <div id="loading-screen">
+      <div class="loader">
+        <div class="loader-auto">🛺</div>
+        <h1>AUTO RUSH</h1>
+        <h2>ऑटो रश</h2>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <p>Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts (load order matters) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/vehicle.js"></script>
+  <script src="js/tracks.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/game.js"></script>
+
+  <!-- Init -->
+  <script>
+    window.addEventListener('load', () => {
+      // Hide loading screen with fade
+      setTimeout(() => {
+        document.getElementById('loading-screen').style.opacity = '0';
+        setTimeout(() => {
+          document.getElementById('loading-screen').style.display = 'none';
+        }, 500);
+      }, 1000);
+      // Initialize game
+      AutoRush.Game.init(document.getElementById('game-canvas'));
+    });
+  </script>
+
+</body>
+</html>
