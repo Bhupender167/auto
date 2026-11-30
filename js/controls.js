@@ -23,11 +23,31 @@ AutoRush.Controls = (() => {
 
     let touchEnabled = false;
     let initialized = false;
+    let rotateDismissed = false;
+
+    function updateRotatePrompt() {
+        const promptEl = document.getElementById('rotate-prompt');
+        if (!promptEl) return;
+        const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        const isPortrait = window.innerHeight > window.innerWidth;
+        promptEl.style.display = (isTouch && isPortrait && !rotateDismissed) ? 'flex' : 'none';
+    }
 
     function init(opts = {}) {
         callbacks = { ...callbacks, ...opts };
         if (initialized) return;
         initialized = true;
+
+        const dismissBtn = document.getElementById('rotate-dismiss-btn');
+        if (dismissBtn) {
+            dismissBtn.addEventListener('click', () => {
+                rotateDismissed = true;
+                updateRotatePrompt();
+            });
+        }
+        window.addEventListener('resize', updateRotatePrompt);
+        window.addEventListener('orientationchange', updateRotatePrompt);
+        updateRotatePrompt();
 
         window.addEventListener('keydown', (e) => {
             const code = e.code;
@@ -88,16 +108,21 @@ AutoRush.Controls = (() => {
 
         container.innerHTML = `
           <div class="touch-overlay">
-            <div class="touch-pad">
+            <div class="touch-pad touch-left">
               <button class="touch-btn" data-act="left" aria-label="Steer Left">◀</button>
               <button class="touch-btn" data-act="right" aria-label="Steer Right">▶</button>
             </div>
-            <div class="touch-pad">
-              <button class="touch-btn" data-act="fire" aria-label="Fire Turret">🔫</button>
-              <button class="touch-btn" data-act="nitro" aria-label="Nitro">⚡</button>
-              <button class="touch-btn" data-act="drift" aria-label="Drift">💨</button>
-              <button class="touch-btn" data-act="brake" aria-label="Brake">🛑</button>
-              <button class="touch-btn" data-act="throttle" aria-label="Gas">▲</button>
+            <div class="touch-right">
+              <div class="touch-pad touch-sub">
+                <button class="touch-btn touch-btn-sm" data-act="horn" aria-label="Horn">📣</button>
+                <button class="touch-btn touch-btn-sm" data-act="fire" aria-label="Fire Turret">🔫</button>
+                <button class="touch-btn touch-btn-sm" data-act="nitro" aria-label="Nitro">⚡</button>
+                <button class="touch-btn touch-btn-sm" data-act="drift" aria-label="Drift">💨</button>
+              </div>
+              <div class="touch-pad touch-main">
+                <button class="touch-btn" data-act="brake" aria-label="Brake">🛑</button>
+                <button class="touch-btn touch-gas" data-act="throttle" aria-label="Gas">▲</button>
+              </div>
             </div>
           </div>
         `;
@@ -106,12 +131,19 @@ AutoRush.Controls = (() => {
             const act = btn.dataset.act;
             const setDown = (e) => {
                 e.preventDefault();
+                if (act === 'horn') {
+                    if (callbacks.onHorn) callbacks.onHorn();
+                    btn.classList.add('pressed');
+                    return;
+                }
                 touchState[act] = true;
                 btn.classList.add('pressed');
             };
             const setUp = (e) => {
                 e.preventDefault();
-                touchState[act] = false;
+                if (act !== 'horn') {
+                    touchState[act] = false;
+                }
                 btn.classList.remove('pressed');
             };
             btn.addEventListener('touchstart', setDown, { passive: false });
