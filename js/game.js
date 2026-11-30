@@ -114,6 +114,10 @@ AutoRush.Game = (() => {
         AutoRush.Audio.init();
         AutoRush.Audio.startEngine();
         AutoRush.Menu.hide();
+        if (AutoRush.Controls.isTouchCapable()) {
+            AutoRush.Controls.setTouchEnabled(true);
+            AutoRush.Controls.requestFullscreen();
+        }
         AutoRush.Controls.showTouchUI(true);
 
         AutoRush.Weather.apply(scene, save.settings.timeOfDay, save.settings.weather);

@@ -22,15 +22,29 @@ AutoRush.Controls = (() => {
     };
 
     let touchEnabled = false;
+    let touchUIVisible = false;
     let initialized = false;
-    let rotateDismissed = false;
+
+    function isTouchCapable() {
+        return 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+    }
 
     function updateRotatePrompt() {
         const promptEl = document.getElementById('rotate-prompt');
         if (!promptEl) return;
-        const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
         const isPortrait = window.innerHeight > window.innerWidth;
-        promptEl.style.display = (isTouch && isPortrait && !rotateDismissed) ? 'flex' : 'none';
+        promptEl.style.display = (isTouchCapable() && isPortrait) ? 'flex' : 'none';
+    }
+
+    function requestFullscreen() {
+        const el = document.documentElement;
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (fn && !document.fullscreenElement && !document.webkitFullscreenElement) {
+            try {
+                const res = fn.call(el);
+                if (res && typeof res.catch === 'function') res.catch(() => {});
+            } catch (_) {}
+        }
     }
 
     function init(opts = {}) {
@@ -38,13 +52,6 @@ AutoRush.Controls = (() => {
         if (initialized) return;
         initialized = true;
 
-        const dismissBtn = document.getElementById('rotate-dismiss-btn');
-        if (dismissBtn) {
-            dismissBtn.addEventListener('click', () => {
-                rotateDismissed = true;
-                updateRotatePrompt();
-            });
-        }
         window.addEventListener('resize', updateRotatePrompt);
         window.addEventListener('orientationchange', updateRotatePrompt);
         updateRotatePrompt();
@@ -77,15 +84,23 @@ AutoRush.Controls = (() => {
             Object.keys(touchState).forEach((k) => (touchState[k] = false));
         });
 
-        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-        if (isTouchDevice) {
+        if (isTouchCapable()) {
             setTouchEnabled(true);
         }
+
+        // Fallback: if user touches screen on a hybrid/unknown device, enable touch controls
+        window.addEventListener('touchstart', () => {
+            if (!touchEnabled) {
+                setTouchEnabled(true);
+                showTouchUI(touchUIVisible);
+            }
+        }, { passive: true });
     }
 
     function setTouchEnabled(enabled) {
         touchEnabled = !!enabled;
         renderTouchUI();
+        showTouchUI(touchUIVisible);
     }
 
     function isTouchEnabled() {
@@ -93,8 +108,12 @@ AutoRush.Controls = (() => {
     }
 
     function showTouchUI(visible) {
+        touchUIVisible = !!visible;
         const container = document.getElementById('touch-controls');
         if (!container) return;
+        if (visible && touchEnabled && !container.innerHTML) {
+            renderTouchUI();
+        }
         container.style.display = visible && touchEnabled ? 'block' : 'none';
     }
 
@@ -173,5 +192,7 @@ AutoRush.Controls = (() => {
         setTouchEnabled,
         isTouchEnabled,
         showTouchUI,
+        requestFullscreen,
+        isTouchCapable,
     };
 })();

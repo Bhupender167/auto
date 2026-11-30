@@ -148,6 +148,12 @@ AutoRush.Vehicle = (() => {
             headlight.position.set(0, 0.85, 1.45);
             this.bodyGroup.add(headlight);
 
+            if (this.isPlayer) {
+                const headGlow = new THREE.PointLight(0xffeeaa, 0.9, 26);
+                headGlow.position.set(0, 1.0, 2.2);
+                this.bodyGroup.add(headGlow);
+            }
+
             [-0.55, 0.55].forEach((tx) => {
                 const tl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.08), taillightMat);
                 tl.position.set(tx, 0.65, -1.39);
@@ -228,7 +234,8 @@ AutoRush.Vehicle = (() => {
                 this.stunTimer -= dt;
                 this.bodyGroup.rotation.y += dt * 10;
             } else {
-                this.bodyGroup.rotation.y = 0;
+                const targetDriftYaw = this.isDrifting ? this.steerAngle * 0.35 : 0;
+                this.bodyGroup.rotation.y += (targetDriftYaw - this.bodyGroup.rotation.y) * Math.min(1, dt * 8);
             }
 
             // Nitro activation
@@ -302,7 +309,7 @@ AutoRush.Vehicle = (() => {
                 this.driftDistance = 0;
             }
 
-            // Keep on track & handle wall bounce
+            // Keep on track & handle smooth wall scrape
             if (track && track.getClosestPoint) {
                 const closest = track.getClosestPoint(this.position);
                 const maxOffset = track.roadWidth * 0.56;
@@ -310,7 +317,8 @@ AutoRush.Vehicle = (() => {
                 if (distFromCenter > maxOffset) {
                     const pushDir = closest.point.clone().sub(this.position).normalize();
                     this.position.copy(closest.point).addScaledVector(pushDir, -maxOffset);
-                    this.speed *= P.COLLISION_RECOVERY;
+                    // Gentle scrape penalty instead of abrupt stop
+                    this.speed = Math.max(25, this.speed * (1 - 0.35 * Math.min(1, dt * 8)));
                 }
             }
 

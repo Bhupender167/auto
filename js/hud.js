@@ -38,6 +38,7 @@ AutoRush.HUD = (() => {
                   <div class="hud-label">COINS</div>
                   <div class="hud-value gold" id="hud-coins">🪙 0</div>
                 </div>
+                <button class="btn btn-secondary btn-sm" id="hud-fs-btn" aria-label="Fullscreen">⛶</button>
                 <button class="btn btn-secondary btn-sm" id="hud-pause-btn">⏸ PAUSE</button>
               </div>
             </div>
@@ -88,6 +89,16 @@ AutoRush.HUD = (() => {
         };
 
         minimapCtx = els.minimap ? els.minimap.getContext('2d') : null;
+        const fsBtn = document.getElementById('hud-fs-btn');
+        if (fsBtn) {
+            fsBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    AutoRush.Controls.requestFullscreen();
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            });
+        }
         const pauseBtn = document.getElementById('hud-pause-btn');
         if (pauseBtn && onPauseClick) {
             pauseBtn.addEventListener('click', onPauseClick);
@@ -145,11 +156,15 @@ AutoRush.HUD = (() => {
         els.hpBar.style.width = `${hpPct}%`;
         els.hpTxt.textContent = `${hpPct}%`;
 
-        if (bannerTimer > 0) {
+        if (p.isDrifting && p.driftDistance > 8 && els.banner && bannerTimer <= 0) {
+            els.banner.innerHTML = `<div class="hud-banner">💨 DRIFT ${Math.round(p.driftDistance)}m</div>`;
+        } else if (bannerTimer > 0) {
             bannerTimer -= dt;
             if (bannerTimer <= 0 && els.banner) {
                 els.banner.innerHTML = '';
             }
+        } else if (els.banner && !p.isDrifting) {
+            els.banner.innerHTML = '';
         }
 
         drawMinimap(track, racers);
@@ -191,13 +206,23 @@ AutoRush.HUD = (() => {
         ctx.closePath();
         ctx.stroke();
 
+        // Start/Finish marker
+        const startPt = mapPt(track.waypoints[0]);
+        ctx.fillStyle = '#FF6B00';
+        ctx.fillRect(startPt.x - 3, startPt.y - 3, 6, 6);
+
         // Racers
         racers.forEach((r) => {
             const m = mapPt(r.position);
             ctx.fillStyle = r.isPlayer ? '#FFD700' : '#00E5FF';
             ctx.beginPath();
-            ctx.arc(m.x, m.y, r.isPlayer ? 4.5 : 3.2, 0, Math.PI * 2);
+            ctx.arc(m.x, m.y, r.isPlayer ? 4.8 : 3.2, 0, Math.PI * 2);
             ctx.fill();
+            if (r.isPlayer) {
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
         });
     }
 
